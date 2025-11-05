@@ -1,0 +1,55 @@
+/* Custom styles for MinPic */
+
+/* Hide default file input */
+input[type="file"] {
+  display: none;
+}
+
+/* Image preview styles */
+.image-preview {
+  @apply rounded-lg shadow-md overflow-hidden;
+}
+
+.image-preview img {
+  @apply w-full h-full object-cover;
+}
+
+/* Loading spinner */
+.spinner {
+  @apply animate-spin rounded-full border-2 border-gray-300 border-t-primary-600;
+}
+
+/* Progress bar */
+.progress-bar {
+  @apply w-full bg-gray-200 rounded-full h-2 overflow-hidden;
+}
+
+.progress-bar-fill {
+  @apply bg-primary-600 h-full transition-all duration-300 ease-out;
+}
+
+/* Watermark preview */
+.watermark-preview {
+  @apply relative inline-block;
+}
+
+.watermark-text {
+  @apply absolute pointer-events-none select-none;
+}
+
+/* File item styles */
+.file-item {
+  @apply bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-4;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .file-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Smooth transitions */
+* {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}

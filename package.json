@@ -1,0 +1,30 @@
+{
+  "name": "minpic",
+  "version": "1.0.0",
+  "description": "A powerful image compression and watermark tool",
+  "main": "index.html",
+  "scripts": {
+    "build": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --watch",
+    "dev": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --watch",
+    "build:prod": "tailwindcss -i ./css/input.css -o ./css/tailwind.css --minify",
+    "start": "node start.js",
+    "serve": "node start.js",
+    "stop": "pkill -f 'node start.js'",
+    "restart": "npm run stop && npm start",
+    "status": "ps aux | grep 'node start.js' | grep -v grep || echo 'Server not running'",
+    "clean": "rm -rf node_modules package-lock.json",
+    "fresh": "npm run clean && npm install && npm run build:prod"
+  },
+  "keywords": [
+    "image",
+    "compression",
+    "watermark",
+    "tool",
+    "web"
+  ],
+  "author": "MinPic",
+  "license": "MIT",
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinPic - 图片压缩和水印工具</title>
+    <meta name="description" content="强大的在线图片压缩和水印工具，支持多种格式，保护您的隐私">
+    <meta name="keywords" content="图片压缩, 水印, 在线工具, 图片处理">
+
+    <!-- Tailwind CSS -->
+    <link href="./css/tailwind.css" rel="stylesheet">
+    <link href="./css/custom.css" rel="stylesheet">
+
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <style>
+        /* Additional styles for better UX */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i data-feather="image" class="w-8 h-8 text-primary-600 mr-2"></i>
+                        <h1 class="text-xl font-bold text-gray-900">MinPic</h1>
+                    </div>
+                    <nav class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#compress" class="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                            图片压缩
+                        </a>
+                        <a href="#watermark" class="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                            水印添加
+                        </a>
+                    </nav>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i data-feather="moon" class="w-5 h-5"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i data-feather="help-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tab Navigation -->
+        <div class="mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button
+                        onclick="switchTab('compress')"
+                        id="compress-tab"
+                        class="tab-btn whitespace-nowrap py-2 px-1 border-b-2 border-primary-500 font-medium text-sm text-primary-600"
+                    >
+                        <i data-feather="compress" class="w-4 h-4 inline mr-2"></i>
+                        图片压缩
+                    </button>
+                    <button
+                        onclick="switchTab('watermark')"
+                        id="watermark-tab"
+                        class="tab-btn whitespace-nowrap py-2 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    >
+                        <i data-feather="edit-3" class="w-4 h-4 inline mr-2"></i>
+                        水印添加
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Compression Tab -->
+        <div id="compress-content" class="tab-content active">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Panel - Upload & Settings -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">图片上传</h2>
+
+                        <!-- Drop Zone -->
+                        <div id="dropZone" class="drop-zone mb-6">
+                            <i data-feather="upload-cloud" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                            <p class="text-gray-600 mb-2">拖拽图片到这里</p>
+                            <p class="text-sm text-gray-500 mb-4">或者</p>
+                            <label for="fileInput" class="btn btn-primary cursor-pointer">
+                                选择文件
+                            </label>
+                            <input type="file" id="fileInput" multiple accept="image/*">
+                            <p class="text-xs text-gray-500 mt-4">支持: JPG, PNG, WebP, AVIF</p>
+                        </div>
+
+                        <!-- Compression Settings -->
+                        <h3 class="text-md font-semibold text-gray-900 mb-4">压缩设置</h3>
+                        <div class="space-y-4">
+                            <!-- Quality Slider -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    压缩质量: <span id="qualityValue">80</span>%
+                                </label>
+                                <input
+                                    type="range"
+                                    id="qualitySlider"
+                                    min="1"
+                                    max="100"
+                                    value="80"
+                                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                >
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>低质量</span>
+                                    <span>高质量</span>
+                                </div>
+                            </div>
+
+                            <!-- Format Selection -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    输出格式
+                                </label>
+                                <select id="formatSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500">
+                                    <option value="original">保持原格式</option>
+                                    <option value="jpeg">JPEG</option>
+                                    <option value="png">PNG</option>
+                                    <option value="webp">WebP (推荐)</option>
+                                </select>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex space-x-3">
+                                <button id="compressBtn" class="btn btn-primary flex-1" disabled>
+                                    <i data-feather="play" class="w-4 h-4 inline mr-2"></i>
+                                    开始压缩
+                                </button>
+                                <button id="clearBtn" class="btn btn-secondary flex-1" disabled>
+                                    <i data-feather="trash-2" class="w-4 h-4 inline mr-2"></i>
+                                    清空
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - Preview & Results -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">图片预览</h2>
+
+                        <!-- Image Preview Area -->
+                        <div id="previewArea" class="min-h-[400px] bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+                            <div class="text-center text-gray-500">
+                                <i data-feather="image" class="w-16 h-16 mx-auto mb-4"></i>
+                                <p>暂无图片</p>
+                                <p class="text-sm mt-2">请上传图片开始处理</p>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div id="progressContainer" class="hidden mt-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                <span>处理进度</span>
+                                <span id="progressText">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="progressFill" class="progress-bar-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watermark Tab -->
+        <div id="watermark-content" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Panel - Upload & Watermark Settings -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">图片上传</h2>
+
+                        <!-- Drop Zone for Watermark -->
+                        <div id="watermarkDropZone" class="drop-zone mb-6">
+                            <i data-feather="upload-cloud" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                            <p class="text-gray-600 mb-2">拖拽图片到这里</p>
+                            <p class="text-sm text-gray-500 mb-4">或者</p>
+                            <label for="watermarkFileInput" class="btn btn-primary cursor-pointer">
+                                选择文件
+                            </label>
+                            <input type="file" id="watermarkFileInput" multiple accept="image/*">
+                        </div>
+
+                        <!-- Watermark Settings -->
+                        <h3 class="text-md font-semibold text-gray-900 mb-4">水印设置</h3>
+                        <div class="space-y-4">
+                            <!-- Watermark Type -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    水印类型
+                                </label>
+                                <div class="flex space-x-2">
+                                    <button id="textWatermarkBtn" class="btn btn-primary flex-1 text-sm">
+                                        文字
+                                    </button>
+                                    <button id="imageWatermarkBtn" class="btn btn-secondary flex-1 text-sm">
+                                        图片
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Text Watermark Settings -->
+                            <div id="textWatermarkSettings">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        水印文字
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="watermarkText"
+                                        placeholder="输入水印文字"
+                                        value="© MinPic"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
+                                    >
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                                            字体大小
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="fontSize"
+                                            value="24"
+                                            min="10"
+                                            max="100"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                                            透明度
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="watermarkOpacity"
+                                            value="50"
+                                            min="0"
+                                            max="100"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Watermark Settings -->
+                            <div id="imageWatermarkSettings" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    选择水印图片
+                                </label>
+                                <label for="logoFileInput" class="btn btn-secondary cursor-pointer w-full mb-3">
+                                    <i data-feather="image" class="w-4 h-4 inline mr-2"></i>
+                                    选择Logo图片
+                                </label>
+                                <input type="file" id="logoFileInput" accept="image/*">
+
+                                <div class="mt-3">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                        水印大小
+                                    </label>
+                                    <input
+                                        type="range"
+                                        id="logoSize"
+                                        min="10"
+                                        max="50"
+                                        value="20"
+                                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Position Settings -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    水印位置
+                                </label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="top-left">左上</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="top-center">上中</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="top-right">右上</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="middle-left">左中</button>
+                                    <button class="position-btn btn btn-primary text-xs py-1" data-position="center">居中</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="middle-right">右中</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="bottom-left">左下</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="bottom-center">下中</button>
+                                    <button class="position-btn btn btn-secondary text-xs py-1" data-position="bottom-right">右下</button>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex space-x-3">
+                                <button id="applyWatermarkBtn" class="btn btn-primary flex-1" disabled>
+                                    <i data-feather="check" class="w-4 h-4 inline mr-2"></i>
+                                    应用水印
+                                </button>
+                                <button id="clearWatermarkBtn" class="btn btn-secondary flex-1" disabled>
+                                    <i data-feather="trash-2" class="w-4 h-4 inline mr-2"></i>
+                                    清空
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - Watermark Preview -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">水印预览</h2>
+
+                        <!-- Watermark Preview Area -->
+                        <div id="watermarkPreviewArea" class="min-h-[400px] bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
+                            <div class="text-center text-gray-500">
+                                <i data-feather="edit-3" class="w-16 h-16 mx-auto mb-4"></i>
+                                <p>暂无图片</p>
+                                <p class="text-sm mt-2">请上传图片开始添加水印</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i data-feather="image" class="w-8 h-8 text-primary-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">已处理图片</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="processedCount">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i data-feather="trending-down" class="w-8 h-8 text-green-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">节省空间</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="savedSpace">0 MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i data-feather="zap" class="w-8 h-8 text-yellow-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-500">平均压缩率</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="compressionRate">0%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <i data-feather="image" class="w-6 h-6 text-primary-600 mr-2"></i>
+                    <p class="text-sm text-gray-600">© 2024 MinPic. 专业的图片处理工具</p>
+                </div>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-sm text-gray-500 hover:text-gray-700">隐私政策</a>
+                    <a href="#" class="text-sm text-gray-500 hover:text-gray-700">使用条款</a>
+                    <a href="#" class="text-sm text-gray-500 hover:text-gray-700">联系我们</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="./js/utils.js"></script>
+    <script src="./js/upload.js"></script>
+    <script src="./js/compressor.js"></script>
+    <script src="./js/watermark.js"></script>
+    <script src="./js/main.js"></script>
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Re-initialize Feather icons after dynamic content
+            feather.replace();
+
+            // Check browser compatibility
+            const features = MinPicUtils.supportsFeatures();
+            console.log('Browser Features:', features);
+
+            // Show warnings for unsupported features
+            if (!features.webp) {
+                MinPicUtils.showNotification('您的浏览器不支持WebP格式，将使用JPEG格式', 'warning');
+            }
+
+            // Load saved settings
+            const savedSettings = MinPicUtils.loadSettings();
+            if (savedSettings.quality) {
+                document.getElementById('qualitySlider').value = savedSettings.quality;
+                document.getElementById('qualityValue').textContent = savedSettings.quality;
+            }
+
+            // Add responsive handling
+            handleResponsiveLayout();
+            window.addEventListener('resize', MinPicUtils.debounce(handleResponsiveLayout, 250));
+        });
+
+        // Responsive layout handler
+        function handleResponsiveLayout() {
+            const isMobile = window.innerWidth < 768;
+
+            // Adjust grid layouts
+            const grids = document.querySelectorAll('.grid');
+            grids.forEach(grid => {
+                if (isMobile) {
+                    grid.classList.add('grid-cols-1');
+                    grid.classList.remove('lg:grid-cols-3');
+                } else {
+                    grid.classList.remove('grid-cols-1');
+                    grid.classList.add('lg:grid-cols-3');
+                }
+            });
+
+            // Adjust button layouts for mobile
+            const buttonGroups = document.querySelectorAll('.flex.space-x-3');
+            buttonGroups.forEach(group => {
+                if (isMobile) {
+                    group.classList.add('flex-col', 'space-y-2');
+                    group.classList.remove('flex-row', 'space-x-3');
+                } else {
+                    group.classList.remove('flex-col', 'space-y-2');
+                    group.classList.add('flex-row', 'space-x-3');
+                }
+            });
+        }
+
+        // Add touch gesture support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0 && window.app && window.app.currentMode === 'compress') {
+                    // Swipe left - switch to watermark tab
+                    switchTab('watermark');
+                } else if (diff < 0 && window.app && window.app.currentMode === 'watermark') {
+                    // Swipe right - switch to compress tab
+                    switchTab('compress');
+                }
+            }
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + O to open files
+            if ((e.ctrlKey || e.metaKey) && e.key === 'o') {
+                e.preventDefault();
+                document.getElementById(window.app?.currentMode === 'watermark' ? 'watermarkFileInput' : 'fileInput')?.click();
+            }
+
+            // Ctrl/Cmd + Enter to process
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (window.app?.currentMode === 'compress') {
+                    document.getElementById('compressBtn')?.click();
+                } else if (window.app?.currentMode === 'watermark') {
+                    document.getElementById('applyWatermarkBtn')?.click();
+                }
+            }
+
+            // Escape to clear
+            if (e.key === 'Escape') {
+                if (window.app?.currentMode === 'compress') {
+                    document.getElementById('clearBtn')?.click();
+                } else if (window.app?.currentMode === 'watermark') {
+                    document.getElementById('clearWatermarkBtn')?.click();
+                }
+            }
+
+            // Tab switching with numbers
+            if (e.key === '1' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                switchTab('compress');
+            } else if (e.key === '2' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                switchTab('watermark');
+            }
+        });
+
+        // Add service worker registration for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

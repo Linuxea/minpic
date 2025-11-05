@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MinPic 测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>MinPic 测试页面</h1>
+
+    <div class="test-section">
+        <h2>CSS 加载测试</h2>
+        <div id="css-test" class="test-result">测试中...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>JavaScript 加载测试</h2>
+        <div id="js-test" class="test-result">测试中...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>文件上传测试</h2>
+        <div id="upload-test">
+            <input type="file" id="testFileInput" accept="image/*" multiple>
+            <button onclick="testUpload()">测试上传</button>
+            <div id="upload-result"></div>
+        </div>
+    </div>
+
+    <script>
+        // 测试 CSS
+        function testCSS() {
+            const testEl = document.createElement('div');
+            testEl.style.display = 'none';
+            testEl.className = 'btn';
+            document.body.appendChild(testEl);
+            const computed = window.getComputedStyle(testEl);
+            const loaded = computed.display !== 'inline';
+            document.getElementById('css-test').innerHTML =
+                loaded ? '<span class="success">✓ CSS 加载成功</span>' : '<span class="error">✗ CSS 加载失败</span>';
+            document.body.removeChild(testEl);
+        }
+
+        // 测试 JavaScript
+        function testJS() {
+            let jsLoaded = true;
+
+            // 测试各个模块
+            const modules = ['utils.js', 'upload.js', 'compressor.js', 'watermark.js', 'main.js'];
+            let results = [];
+
+            modules.forEach(module => {
+                try {
+                    const script = document.createElement('script');
+                    script.src = './js/' + module;
+                    script.onload = () => results.push(module + ': ✓');
+                    script.onerror = () => results.push(module + ': ✗');
+                    document.head.appendChild(script);
+                } catch (e) {
+                    results.push(module + ': ✗');
+                }
+            });
+
+            setTimeout(() => {
+                document.getElementById('js-test').innerHTML = results.join('<br>');
+            }, 1000);
+        }
+
+        // 测试文件上传
+        function testUpload() {
+            const input = document.getElementById('testFileInput');
+            const result = document.getElementById('upload-result');
+
+            if (input.files.length > 0) {
+                let html = '<h4>选择的文件：</h4><ul>';
+                for (let file of input.files) {
+                    html += `<li>${file.name} (${file.type}, ${(file.size / 1024).toFixed(2)} KB)</li>`;
+                }
+                html += '</ul>';
+                result.innerHTML = html;
+            } else {
+                result.innerHTML = '<p style="color: orange;">请先选择文件</p>';
+            }
+        }
+
+        // 页面加载完成后运行测试
+        window.onload = function() {
+            testCSS();
+            testJS();
+        };
+    </script>
+</body>
+</html>

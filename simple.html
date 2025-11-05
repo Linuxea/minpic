@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MinPic 简化版</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            background-color: #f9f9f9;
+        }
+        .upload-area:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        button {
+            background-color: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        .file-list {
+            margin: 20px 0;
+        }
+        .file-item {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .preview-img {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .controls {
+            margin: 20px 0;
+        }
+        .slider-container {
+            margin: 20px 0;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖼️ MinPic 图片压缩工具</h1>
+
+    <div class="upload-area" id="uploadArea">
+        <h3>📤 拖拽图片到这里</h3>
+        <p>或者点击下方按钮选择文件</p>
+        <button onclick="document.getElementById('fileInput').click()">选择图片</button>
+        <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+        <p><small>支持: JPG, PNG, WebP 格式</small></p>
+    </div>
+
+    <div class="file-list" id="fileList">
+        <!-- 上传的文件会显示在这里 -->
+    </div>
+
+    <div class="controls" id="controls" style="display: none;">
+        <h3>压缩设置</h3>
+        <div class="slider-container">
+            <label>压缩质量: <span id="qualityValue">80</span>%</label>
+            <input type="range" id="qualitySlider" min="1" max="100" value="80">
+        </div>
+
+        <div>
+            <label>输出格式:</label>
+            <select id="formatSelect">
+                <option value="original">保持原格式</option>
+                <option value="jpeg">JPEG</option>
+                <option value="png">PNG</option>
+                <option value="webp">WebP (推荐)</option>
+            </select>
+        </div>
+
+        <button onclick="compressImages()" id="compressBtn">开始压缩</button>
+        <button onclick="clearFiles()" id="clearBtn">清空文件</button>
+    </div>
+
+    <div id="results" style="display: none;">
+        <h3>压缩结果</h3>
+        <div id="resultList"></div>
+    </div>
+
+    <script>
+        let uploadedFiles = [];
+
+        // 文件上传处理
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+        // 拖拽上传
+        const uploadArea = document.getElementById('uploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        function handleFileSelect(e) {
+            handleFiles(e.target.files);
+        }
+
+        function handleFiles(files) {
+            const validFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+
+            if (validFiles.length === 0) {
+                alert('请选择有效的图片文件！');
+                return;
+            }
+
+            uploadedFiles = validFiles;
+            displayFiles();
+            document.getElementById('controls').style.display = 'block';
+        }
+
+        function displayFiles() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '<h3>已选择的图片：</h3>';
+
+            uploadedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div>
+                            <strong>${file.name}</strong><br>
+                            <small>大小: ${(file.size / 1024).toFixed(2)} KB</small><br>
+                            <small>类型: ${file.type}</small>
+                        </div>
+                        <img src="${e.target.result}" class="preview-img" alt="预览">
+                    `;
+                    fileList.appendChild(fileItem);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 质量滑块
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityValue = document.getElementById('qualityValue');
+
+        qualitySlider.addEventListener('input', (e) => {
+            qualityValue.textContent = e.target.value;
+        });
+
+        // 压缩功能
+        function compressImages() {
+            const quality = qualitySlider.value / 100;
+            const format = document.getElementById('formatSelect').value;
+
+            const results = document.getElementById('results');
+            const resultList = document.getElementById('resultList');
+            resultList.innerHTML = '';
+
+            let processedCount = 0;
+
+            uploadedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        ctx.drawImage(img, 0, 0);
+
+                        // 确定输出格式
+                        let outputFormat = format;
+                        if (format === 'original') {
+                            outputFormat = file.type.split('/')[1] || 'jpeg';
+                        }
+                        if (outputFormat === 'jpg') outputFormat = 'jpeg';
+
+                        canvas.toBlob((blob) => {
+                            const compressedSize = blob.size;
+                            const savedSize = file.size - compressedSize;
+                            const compressionRate = ((savedSize / file.size) * 100).toFixed(1);
+
+                            const resultItem = document.createElement('div');
+                            resultItem.className = 'file-item';
+                            resultItem.innerHTML = `
+                                <div>
+                                    <strong>${file.name}</strong><br>
+                                    <small>原大小: ${(file.size / 1024).toFixed(2)} KB</small><br>
+                                    <small>压缩后: ${(compressedSize / 1024).toFixed(2)} KB</small><br>
+                                    <small>节省: ${compressionRate}% (${(savedSize / 1024).toFixed(2)} KB)</small>
+                                </div>
+                                <button onclick="downloadImage('${canvas.toDataURL(`image/${outputFormat}`)}', '${file.name}')">下载</button>
+                            `;
+                            resultList.appendChild(resultItem);
+
+                            processedCount++;
+                            if (processedCount === uploadedFiles.length) {
+                                results.style.display = 'block';
+                            }
+                        }, `image/${outputFormat}`, quality);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 下载功能
+        function downloadImage(dataUrl, originalName) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+
+            // 生成新文件名
+            const nameWithoutExt = originalName.substring(0, originalName.lastIndexOf('.')) || originalName;
+            const extension = originalName.substring(originalName.lastIndexOf('.')) || '.jpg';
+            link.download = nameWithoutExt + '_compressed' + extension;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 清空文件
+        function clearFiles() {
+            uploadedFiles = [];
+            document.getElementById('fileList').innerHTML = '';
+            document.getElementById('controls').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+        }
+    </script>
+</body>
+</html>
